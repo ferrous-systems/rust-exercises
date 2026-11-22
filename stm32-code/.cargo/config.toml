@@ -1,4 +1,4 @@
-[target.thumbv8m.main-none-eabi]
+[target."thumbv8m.main-none-eabi"]
 runner = "probe-rs run --chip STM32U5A5ZJ"
 
 [build]
