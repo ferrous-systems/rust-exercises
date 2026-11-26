@@ -30,22 +30,22 @@ fn main() -> ! {
     // TODO try other letters
 
     // single letter (byte) packet
-    if let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) {
-        // response should be one byte large
-        if data.len() == 1 {
-            let output = data[0];
-
-            defmt::println!("{:02x} -> {:02x}", input, output);
-            // or cast to `char` for a more readable output
-            defmt::println!("'{:?}' -> '{:?}'", input as char, output as char);
-        } else {
-            defmt::error!("response packet was not a single byte");
-            dk::exit()
-        }
-    } else {
+    let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) else {
         defmt::error!("no response or response packet was corrupted");
         dk::exit()
+    };
+
+    // response should be one byte large
+    if data.len() != 1 {
+        defmt::error!("response packet was not a single byte");
+        dk::exit()
     }
+
+    let output = data[0];
+
+    defmt::println!("{:02x} -> {:02x}", input, output);
+    // or cast to `char` for a more readable output
+    defmt::println!("'{:?}' -> '{:?}'", input as char, output as char);
 
     // TODO next do the whole ASCII range [0, 127]
     // start small: just 'A' and 'B' at first

@@ -30,21 +30,21 @@ fn main() -> ! {
     for input in b' '..=b'~' {
         // send the plaintext
         defmt::info!("> Send plain 0x{:02x} ('{:?}')", input, input as char);
-        if let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) {
-            // response should be one byte large
-            if data.len() == 1 {
-                // get back the ciphertext, which we use as the key in our map
-                let output = data[0];
-                defmt::info!("< Rec cipher 0x{:02x} ('{:?}')", output, output as char);
-                dict.insert(output, input).expect("dictionary full");
-            } else {
-                defmt::error!("response packet was not a single byte");
-                dk::exit()
-            }
-        } else {
+        let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
+        };
+
+        // response should be one byte large
+        if data.len() != 1 {
+            defmt::error!("response packet was not a single byte");
+            dk::exit()
         }
+
+        // get back the ciphertext, which we use as the key in our map
+        let cipher = data[0];
+        defmt::info!("< Rec cipher 0x{:02x} ('{:?}')", cipher, cipher as char);
+        dict.insert(cipher, input).expect("dictionary full");
     }
 
     /* # Retrieve the secret string */

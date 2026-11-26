@@ -28,20 +28,20 @@ fn main() -> ! {
     let mut packet = Packet::new();
     // the printable ASCII range
     for input in b' '..=b'~' {
-        if let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) {
-            // response should be one byte large
-            if data.len() == 1 {
-                let _output = data[0];
-                // TODO insert the key-value pair
-                // dict.insert(/* ? */, /* ? */).expect("dictionary full");
-            } else {
-                defmt::error!("response packet was not a single byte");
-                dk::exit()
-            }
-        } else {
+        let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
+        };
+
+        // response should be one byte large
+        if data.len() != 1 {
+            defmt::error!("response packet was not a single byte");
+            dk::exit()
         }
+
+        let _output = data[0];
+        // TODO insert the key-value pair
+        // encrypted_to_plain.insert(/* ? */, /* ? */).expect("dictionary full");
     }
 
     /* # Retrieve the secret string */
