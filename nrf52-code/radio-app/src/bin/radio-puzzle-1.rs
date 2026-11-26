@@ -19,7 +19,7 @@ fn main() -> ! {
     // NOTE if you ran `change-channel` then you may need to update the channel here
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
-    // the IEEE 802.15.4 packet that will carry our data
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
 
     // first exchange a single packet with the Dongle

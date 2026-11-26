@@ -22,10 +22,11 @@ fn main() -> ! {
     // NOTE if you ran `change-channel` then you may need to update the channel here
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
+    // A reusable Packet struct that will hold requests and responses
+    let mut packet = Packet::new();
+
     /* # Build a dictionary */
     let mut cipher_to_plain = LinearMap::<u8, u8, 128>::new();
-
-    let mut packet = Packet::new();
     let start_byte = b' ';
     let end_byte = b'~';
     let printable_ascii = start_byte..=end_byte;

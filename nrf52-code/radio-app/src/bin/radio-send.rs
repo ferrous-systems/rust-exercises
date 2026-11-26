@@ -19,6 +19,7 @@ fn main() -> ! {
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
     radio.set_transmission_power(TxPower::POS8_DBM);
 
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
 
     // these three are equivalent

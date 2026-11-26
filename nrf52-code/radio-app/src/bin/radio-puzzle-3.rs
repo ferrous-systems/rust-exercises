@@ -23,7 +23,9 @@ fn main() -> ! {
     // capacity (128) should be large enough for the ASCII range
     let dict = LinearMap::<u8, u8, 128>::new();
 
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
+
     // TODO do the whole printable ASCII range from ' ' (0x20) to '~' (0x7E)
     let start_byte = b'A';
     let end_byte = b'B';
