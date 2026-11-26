@@ -65,7 +65,7 @@ test-multi-threaded-mailbox:
 		cd exercise-solutions/multi-threaded-mailbox && cargo test
 
 build-qemu-uart-driver:
-	cd qemu-code/uart-driver && cargo +nightly build --release
+	cd qemu-code/uart-driver && cargo build --release
 
 build-qemu-uart-driver-ferrocene:
 	cd qemu-code/uart-driver && criticalup install && criticalup run cargo build --release

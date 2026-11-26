@@ -20,8 +20,4 @@ If you use Ferrocene, you will need `stable-25.02.0` or newer. A
 `criticalup.toml` file is provided, you can just `criticalup install` in the
 example directory and an appropriate toolchain will be provided.
 
-If you use Rust, the `armv8r-none-eabihf` target is only in Tier 3, so you will
-need a nightly release from after March 2024. You will also need to compile the
-standard library from source - see the [README](../../../qemu-code/uart-driver) for
-more details.
-
+If you use upstream Rust, the `armv8r-none-eabihf` target is in Tier 2 since 1.98.0.

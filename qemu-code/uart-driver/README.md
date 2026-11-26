@@ -27,12 +27,11 @@ We use `criticalup link create` to teach `rustup` that `+ferrocene` means 'use c
 
 ### Rust
 
-If you want to run it with the upstream Rust compiler, you will need to use
-`nightly` (or it should be available in stable from Rust 1.92 onwards).
+If you want to run it with the upstream Rust compiler, you will need to use Rust 1.98+.
 
 ```bash
-rustup target add armv8r-none-eabihf --toolchain=nightly
-cargo +nightly run
+rustup target add armv8r-none-eabihf
+cargo run
 ```
 
 ## License
