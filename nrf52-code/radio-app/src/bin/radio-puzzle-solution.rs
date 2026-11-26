@@ -59,13 +59,10 @@ fn main() -> ! {
     );
 
     /* # Decrypt the string */
-    let mut buffer = Vec::<u8, 128>::new();
-
-    // iterate over the bytes
-    for cipherletter in secret.iter() {
-        let plainletter = dict[cipherletter];
-        buffer.push(plainletter).expect("buffer full");
-    }
+    let buffer: Vec<u8, 128> = secret
+        .iter()
+        .map(|cipherletter| dict[cipherletter])
+        .collect();
 
     defmt::println!(
         "plaintext: {}",

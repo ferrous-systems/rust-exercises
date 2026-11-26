@@ -31,5 +31,9 @@ fn main() -> ! {
         str::from_utf8(&buffer).expect("content was not UTF-8")
     );
 
+    // heapless::Vec implements FromIterator
+    let my_vec: Vec<u8, 10> = b"Hello!".iter().copied().collect();
+    defmt::println!("{:a}", &my_vec);
+
     dk::exit()
 }

@@ -56,15 +56,7 @@ fn main() -> ! {
     );
 
     /* # Decrypt the string */
-    let mut buffer = Vec::<u8, 128>::new();
-
-    // iterate over the bytes
-    for byte in secret.iter() {
-        // NOTE this should map from the encrypted letter to the plaintext letter
-        let key = byte;
-        let value = dict[key];
-        buffer.push(value).expect("buffer full");
-    }
+    let buffer: Vec<u8, 128> = secret.iter().map(|key| dict[key]).collect();
 
     defmt::println!(
         "plaintext: {}",

@@ -36,15 +36,11 @@ fn main() -> ! {
     );
 
     /* # Decrypt the string */
-    let mut buf = Vec::<u8, 128>::new();
-
-    // iterate over the bytes
-    for input in secret.iter() {
-        // process each byte
+    let buf: Vec<u8, 128> = secret
+        .iter()
         // here we should do the reverse mapping; instead we'll do a shift for illustrative purposes
-        let output = input + 1;
-        buf.push(output).expect("buffer full");
-    }
+        .map(|input| input + 1)
+        .collect();
 
     defmt::println!(
         "plaintext: {}",
