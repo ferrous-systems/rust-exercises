@@ -36,7 +36,7 @@ fn main() -> ! {
     );
 
     /* # Decrypt the string */
-    let buf: Vec<u8, 128> = secret
+    let decrypted: Vec<u8, 128> = secret
         .iter()
         // here we should do the reverse mapping; instead we'll do a shift for illustrative purposes
         .map(|input| input + 1)
@@ -44,7 +44,7 @@ fn main() -> ! {
 
     defmt::println!(
         "plaintext: {}",
-        str::from_utf8(&buf).expect("buffer contains non-UTF-8 data")
+        str::from_utf8(&decrypted).expect("buffer contains non-UTF-8 data")
     );
 
     dk::exit()

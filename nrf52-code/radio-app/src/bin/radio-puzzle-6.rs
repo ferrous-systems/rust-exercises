@@ -56,11 +56,11 @@ fn main() -> ! {
     );
 
     /* # Decrypt the string */
-    let buffer: Vec<u8, 128> = secret.iter().map(|key| dict[key]).collect();
+    let decrypted: Vec<u8, 128> = secret.iter().map(|key| dict[key]).collect();
 
     defmt::println!(
         "plaintext: {}",
-        str::from_utf8(&buffer).expect("buffer contains non-UTF-8 data")
+        str::from_utf8(&decrypted).expect("buffer contains non-UTF-8 data")
     );
 
     dk::exit()

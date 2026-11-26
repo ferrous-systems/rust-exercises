@@ -56,15 +56,16 @@ fn main() -> ! {
     );
 
     /* # Decrypt the string */
-    let buffer: Vec<u8, 128> = secret.iter().map(|key| dict[key]).collect();
+    let decrypted: Vec<u8, 128> = secret.iter().map(|key| dict[key]).collect();
 
     defmt::println!(
         "plaintext: {}",
-        str::from_utf8(&buffer).expect("buffer contains non-UTF-8 data")
+        str::from_utf8(&decrypted).expect("buffer contains non-UTF-8 data")
     );
 
     /* # (NEW) Verify decrypted text */
-    let Ok(response) = dk::send_recv(&mut packet, &buffer, &mut radio, &mut timer, TEN_MS) else {
+    let Ok(response) = dk::send_recv(&mut packet, &decrypted, &mut radio, &mut timer, TEN_MS)
+    else {
         defmt::error!("no response or response packet was corrupted");
         dk::exit()
     };
