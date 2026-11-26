@@ -96,8 +96,8 @@ fn ep0setup(usbd: &Usbd, ep0in: &mut Ep0In, state: &mut State) -> Result<(), ()>
 
     let request = Request::parse(bmrequesttype, brequest, wvalue, windex, wlength);
     defmt::info!("EP0: {}", defmt::Debug2Format(&request));
-    //                        ^^^^^^^^^^^^^^^^^^^ this adapter is currently needed to log
-    //                                            `Request` with `defmt`
+    //                      ^^^^^^^^^^^^^^^^^^^ this adapter is currently needed to log
+    //                                          `Request` with `defmt`
 
     match request {
         // section 9.4.3

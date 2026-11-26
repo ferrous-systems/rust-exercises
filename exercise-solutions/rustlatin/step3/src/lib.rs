@@ -1,7 +1,7 @@
 #![allow(unused)]
 
 fn rustlatin(sentence: &str) -> Vec<char> {
-    //                           ^^^^^^^
+    //                          ^^^^^^^^^
     // The correct return type needs to be added by you,
     // depending on what the vector's exact type is.
     let mut collection_of_chars = Vec::new();
