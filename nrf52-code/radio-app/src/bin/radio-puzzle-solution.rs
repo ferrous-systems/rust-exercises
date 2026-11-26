@@ -23,30 +23,33 @@ fn main() -> ! {
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
     /* # Build a dictionary */
-    let mut dict = LinearMap::<u8, u8, 128>::new();
+    let mut cipher_to_plain = LinearMap::<u8, u8, 128>::new();
 
     let mut packet = Packet::new();
     let start_byte = b' ';
     let end_byte = b'~';
     let printable_ascii = start_byte..=end_byte;
-    for input in printable_ascii {
+    for plain in printable_ascii {
         // send the plaintext
-        defmt::info!("> Send plain 0x{:02x} ('{:?}')", input, input as char);
-        let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) else {
+        defmt::info!("> Send plain 0x{:02x} ('{:?}')", plain, plain as char);
+        let Ok(cipher) = dk::send_recv(&mut packet, &[plain], &mut radio, &mut timer, TEN_MS)
+        else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
         };
 
         // response should be one byte large
-        if data.len() != 1 {
+        if cipher.len() != 1 {
             defmt::error!("response packet was not a single byte");
             dk::exit()
         }
 
         // get back the ciphertext, which we use as the key in our map
-        let cipher = data[0];
+        let cipher = cipher[0];
         defmt::info!("< Rec cipher 0x{:02x} ('{:?}')", cipher, cipher as char);
-        dict.insert(cipher, input).expect("dictionary full");
+        cipher_to_plain
+            .insert(cipher, plain)
+            .expect("dictionary full");
     }
 
     /* # Retrieve the secret string */
@@ -63,7 +66,7 @@ fn main() -> ! {
     /* # Decrypt the string */
     let decrypted: Vec<u8, 128> = secret
         .iter()
-        .map(|cipherletter| dict[cipherletter])
+        .map(|cipherletter| cipher_to_plain[cipherletter])
         .collect();
 
     defmt::println!(
