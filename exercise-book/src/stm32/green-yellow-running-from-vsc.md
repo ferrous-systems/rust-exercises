@@ -74,7 +74,7 @@ The `probe-rs` tool will
 Should you need to configure the `probe-rs` invocation to e.g. flash a different microcontroller you can do that in the `.cargo/config.toml` file.
 
 ```toml
-[target.thumbv8m.main-none-eabi]
+[target."thumbv8m.main-none-eabi"]
 runner = "probe-rs run --chip STM32U5A5ZJ"
 # ..
 ```
