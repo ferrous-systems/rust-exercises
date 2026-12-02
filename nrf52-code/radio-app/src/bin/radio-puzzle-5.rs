@@ -2,8 +2,6 @@
 #![no_main]
 #![no_std]
 
-use core::str;
-
 use cortex_m_rt::entry;
 use dk::radio::{Channel, Packet};
 use heapless::Vec;
@@ -31,10 +29,7 @@ fn main() -> ! {
         dk::exit()
     };
 
-    defmt::println!(
-        "ciphertext: {}",
-        str::from_utf8(secret).expect("packet was not valid UTF-8")
-    );
+    defmt::println!("ciphertext: {:a}", secret);
 
     /* # Decrypt the string */
     let decrypted: Vec<u8, 128> = secret
@@ -43,10 +38,7 @@ fn main() -> ! {
         .map(|input| input + 1)
         .collect();
 
-    defmt::println!(
-        "plaintext: {}",
-        str::from_utf8(&decrypted).expect("buffer contains non-UTF-8 data")
-    );
+    defmt::println!("plaintext: {:a}", decrypted);
 
     dk::exit()
 }

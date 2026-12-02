@@ -2,8 +2,6 @@
 #![no_main]
 #![no_std]
 
-use core::str;
-
 use cortex_m_rt::entry;
 use dk::radio::{Channel, Packet};
 use heapless::{LinearMap, Vec};
@@ -32,7 +30,7 @@ fn main() -> ! {
     let printable_ascii = start_byte..=end_byte;
     for plain in printable_ascii {
         // send the plaintext
-        defmt::info!("> Send plain 0x{:02x} ('{:?}')", plain, plain as char);
+        defmt::info!("> Send plain 0x{:02x} ('{}')", plain, plain as char);
 
         // response should be valid and one byte long
         let cipher = if let Ok(cipher) =
@@ -46,7 +44,7 @@ fn main() -> ! {
         };
 
         // get back the ciphertext, which we use as the key in our map
-        defmt::info!("< Rec cipher 0x{:02x} ('{:?}')", cipher, cipher as char);
+        defmt::info!("< Rcv cipher 0x{:02x} ('{}')", cipher, cipher as char);
         cipher_to_plain
             .insert(cipher, plain)
             .expect("dictionary full");
@@ -58,10 +56,7 @@ fn main() -> ! {
         dk::exit()
     };
 
-    defmt::println!(
-        "ciphertext: {}",
-        str::from_utf8(secret).expect("packet was not valid UTF-8")
-    );
+    defmt::println!("ciphertext: {:a}", secret);
 
     /* # Decrypt the string */
     let decrypted: Vec<u8, 128> = secret
@@ -69,10 +64,7 @@ fn main() -> ! {
         .map(|cipherletter| cipher_to_plain[cipherletter])
         .collect();
 
-    defmt::println!(
-        "plaintext: {}",
-        str::from_utf8(&decrypted).expect("buffer contains non-UTF-8 data")
-    );
+    defmt::println!("plaintext: {:a}", decrypted);
 
     /* # (NEW) Verify decrypted text */
     let Ok(response) = dk::send_recv(&mut packet, &decrypted, &mut radio, &mut timer, TEN_MS)
@@ -81,10 +73,7 @@ fn main() -> ! {
         dk::exit()
     };
 
-    defmt::println!(
-        "Dongle response: {}",
-        str::from_utf8(response).expect("response was not UTF-8")
-    );
+    defmt::println!("Dongle response: {:a}", response);
 
     dk::exit()
 }

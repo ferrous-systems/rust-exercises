@@ -42,7 +42,7 @@ fn main() -> ! {
 
     defmt::println!("{:02x} -> {:02x}", input, output);
     // or cast to `char` for a more readable output
-    defmt::println!("'{:?}' -> '{:?}'", input as char, output as char);
+    defmt::println!("'{}' -> '{}'", input as char, output as char);
 
     // TODO next do the whole ASCII range [0, 127]
     // start small: just 'A' and 'B' at first

@@ -2,8 +2,6 @@
 #![no_main]
 #![no_std]
 
-use core::str;
-
 use cortex_m_rt::entry;
 use heapless::Vec;
 // this imports `src/lib.rs`to retrieve our global logger + panicking-behavior
@@ -25,11 +23,8 @@ fn main() -> ! {
     defmt::println!("{:02x}", &buffer);
 
     // or more readable
-    // NOTE utf-8 conversion works as long as you only push bytes in the ASCII range (0..=127)
-    defmt::println!(
-        "{}",
-        str::from_utf8(&buffer).expect("content was not UTF-8")
-    );
+    // NOTE :a format works as long as you only push bytes in the ASCII range (0..=127)
+    defmt::println!("{:a}", buffer);
 
     // heapless::Vec implements FromIterator
     let my_vec: Vec<u8, 10> = b"Hello!".iter().copied().collect();

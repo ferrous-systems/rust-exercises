@@ -29,7 +29,7 @@ fn main() -> ! {
 
     defmt::println!("{} -> {}", key, value);
     // more readable
-    defmt::println!("{:?} -> {:?}", key as char, value as char);
+    defmt::println!("'{}' -> '{}'", key as char, value as char);
 
     // TODO try another insertion
     // TODO try looking up a key not contained in the dictionary
