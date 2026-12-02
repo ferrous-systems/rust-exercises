@@ -37,7 +37,7 @@ mod app {
         // in full or only specific bitfields (see below)
         // (the layout of the USBREGSTATUS register can be found in section 5.3.7.13 of the PS)
         let regstatus: u32 = power.usbregstatus().read().0;
-        //                                               ^^ complete register content
+        //                                               ^ complete register content
         defmt::println!("USBREGSTATUS: {:b}", regstatus);
 
         // read the 1-bit VBUSDETECT field that is part of the USBREGSTATUS register content

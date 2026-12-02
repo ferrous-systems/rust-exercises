@@ -43,8 +43,8 @@ fn main() -> ! {
     }
 
     defmt::println!("{}", defmt::Debug2Format(&dict));
-    //                   ^^^^^^^^^^^^^^^^^^^ this adapter is currently needed to log `heapless`
-    //                                       data structures (like `LinearMap` here) with `defmt`
+    //                    ^^^^^^^^^^^^^^^^^^^ this adapter is currently needed to log `heapless`
+    //                                        data structures (like `LinearMap` here) with `defmt`
 
     dk::exit()
 }

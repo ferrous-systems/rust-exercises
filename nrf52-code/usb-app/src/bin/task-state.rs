@@ -40,7 +40,7 @@ mod app {
     }
 
     #[task(binds = CLOCK_POWER, local = [power])]
-    //                                      ^^^^^^^ resource access list
+    //                                  ^^^^^^^ resource access list
     fn on_power_event(cx: on_power_event::Context) {
         defmt::println!("POWER event occurred");
 
