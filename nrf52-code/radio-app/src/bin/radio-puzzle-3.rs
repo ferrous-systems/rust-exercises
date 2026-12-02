@@ -30,18 +30,17 @@ fn main() -> ! {
     let start_byte = b'A';
     let end_byte = b'B';
     for input in start_byte..=end_byte {
-        let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) else {
+        // response should be valid and one byte long
+        let _output = if let Ok(data) =
+            dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS)
+            && data.len() == 1
+        {
+            data[0]
+        } else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
         };
 
-        // response should be one byte large
-        if data.len() != 1 {
-            defmt::error!("response packet was not a single byte");
-            dk::exit()
-        }
-
-        let _output = data[0];
         // TODO insert the key-value pair
         // dict.insert(/* ? */, /* ? */).expect("dictionary full");
     }

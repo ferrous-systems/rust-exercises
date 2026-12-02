@@ -30,18 +30,15 @@ fn main() -> ! {
     // TODO try other letters
 
     // single letter (byte) packet
-    let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) else {
+    let output = if let Ok(data) =
+        dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS)
+        && data.len() == 1
+    {
+        data[0]
+    } else {
         defmt::error!("no response or response packet was corrupted");
         dk::exit()
     };
-
-    // response should be one byte large
-    if data.len() != 1 {
-        defmt::error!("response packet was not a single byte");
-        dk::exit()
-    }
-
-    let output = data[0];
 
     defmt::println!("{:02x} -> {:02x}", input, output);
     // or cast to `char` for a more readable output

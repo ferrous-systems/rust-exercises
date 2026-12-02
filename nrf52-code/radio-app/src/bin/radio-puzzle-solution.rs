@@ -33,20 +33,19 @@ fn main() -> ! {
     for plain in printable_ascii {
         // send the plaintext
         defmt::info!("> Send plain 0x{:02x} ('{:?}')", plain, plain as char);
-        let Ok(cipher) = dk::send_recv(&mut packet, &[plain], &mut radio, &mut timer, TEN_MS)
-        else {
+
+        // response should be valid and one byte long
+        let cipher = if let Ok(cipher) =
+            dk::send_recv(&mut packet, &[plain], &mut radio, &mut timer, TEN_MS)
+            && cipher.len() == 1
+        {
+            cipher[0]
+        } else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
         };
 
-        // response should be one byte large
-        if cipher.len() != 1 {
-            defmt::error!("response packet was not a single byte");
-            dk::exit()
-        }
-
         // get back the ciphertext, which we use as the key in our map
-        let cipher = cipher[0];
         defmt::info!("< Rec cipher 0x{:02x} ('{:?}')", cipher, cipher as char);
         cipher_to_plain
             .insert(cipher, plain)
