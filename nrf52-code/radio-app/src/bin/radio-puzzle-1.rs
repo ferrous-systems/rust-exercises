@@ -19,7 +19,7 @@ fn main() -> ! {
     // NOTE if you ran `change-channel` then you may need to update the channel here
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
-    // the IEEE 802.15.4 packet that will carry our data
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
 
     // first exchange a single packet with the Dongle
@@ -30,28 +30,27 @@ fn main() -> ! {
     // TODO try other letters
 
     // single letter (byte) packet
-    if let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) {
-        // response should be one byte large
-        if data.len() == 1 {
-            let output = data[0];
-
-            defmt::println!("{:02x} -> {:02x}", input, output);
-            // or cast to `char` for a more readable output
-            defmt::println!("'{:?}' -> '{:?}'", input as char, output as char);
-        } else {
-            defmt::error!("response packet was not a single byte");
-            dk::exit()
-        }
+    let output = if let Ok(data) =
+        dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS)
+        && data.len() == 1
+    {
+        data[0]
     } else {
         defmt::error!("no response or response packet was corrupted");
         dk::exit()
-    }
+    };
+
+    defmt::println!("{:02x} -> {:02x}", input, output);
+    // or cast to `char` for a more readable output
+    defmt::println!("'{}' -> '{}'", input as char, output as char);
 
     // TODO next do the whole ASCII range [0, 127]
     // start small: just 'A' and 'B' at first
     // NOTE: `a..=b` means inclusive range; `a` and `b` are included in the range
     // `a..b` means open-ended range; `a` is included in the range but `b` isn't
-    for _input in b'A'..=b'B' {
+    let start_byte = b'A';
+    let end_byte = b'B';
+    for _input in start_byte..=end_byte {
         // TODO similar procedure as above
     }
 

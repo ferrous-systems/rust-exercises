@@ -21,25 +21,28 @@ fn main() -> ! {
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
     // capacity (128) should be large enough for the ASCII range
-    let dict = LinearMap::<u8, u8, 128>::new();
+    let dict: LinearMap<u8, u8, 128> = LinearMap::new();
 
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
+
     // TODO do the whole printable ASCII range from ' ' (0x20) to '~' (0x7E)
-    for input in b'A'..=b'B' {
-        if let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) {
-            // response should be one byte large
-            if data.len() == 1 {
-                let _output = data[0];
-                // TODO insert the key-value pair
-                // dict.insert(/* ? */, /* ? */).expect("dictionary full");
-            } else {
-                defmt::error!("response packet was not a single byte");
-                dk::exit()
-            }
+    let start_byte = b'A';
+    let end_byte = b'B';
+    for input in start_byte..=end_byte {
+        // response should be valid and one byte long
+        let _output = if let Ok(data) =
+            dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS)
+            && data.len() == 1
+        {
+            data[0]
         } else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
-        }
+        };
+
+        // TODO insert the key-value pair
+        // dict.insert(/* ? */, /* ? */).expect("dictionary full");
     }
 
     defmt::println!("{}", defmt::Debug2Format(&dict));

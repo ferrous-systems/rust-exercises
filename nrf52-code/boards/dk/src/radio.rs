@@ -802,6 +802,18 @@ impl Packet {
     pub fn lqi(&self) -> u8 {
         self.buffer[1 /* PHY_HDR */ + self.len() as usize /* data */]
     }
+
+    /// Returns a reference to the data segment of this packet, after stripping the header and CRC.
+    pub fn data(&self) -> &[u8] {
+        let len = self.len();
+        &self.buffer[Self::DATA][..len as usize]
+    }
+
+    /// Returns a mutable reference to the data segment of this packet, after stripping the header and CRC.
+    pub fn data_mut(&mut self) -> &mut [u8] {
+        let len = self.len();
+        &mut self.buffer[Self::DATA][..len as usize]
+    }
 }
 
 impl Default for Packet {
@@ -814,14 +826,13 @@ impl core::ops::Deref for Packet {
     type Target = [u8];
 
     fn deref(&self) -> &[u8] {
-        &self.buffer[Self::DATA][..self.len() as usize]
+        self.data()
     }
 }
 
 impl core::ops::DerefMut for Packet {
     fn deref_mut(&mut self) -> &mut [u8] {
-        let len = self.len();
-        &mut self.buffer[Self::DATA][..len as usize]
+        self.data_mut()
     }
 }
 

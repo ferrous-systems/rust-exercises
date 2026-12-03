@@ -2,8 +2,6 @@
 #![no_main]
 #![no_std]
 
-use core::str;
-
 use cortex_m_rt::entry;
 use heapless::Vec;
 // this imports `src/lib.rs`to retrieve our global logger + panicking-behavior
@@ -14,8 +12,7 @@ fn main() -> ! {
     dk::init().unwrap();
 
     // a buffer with capacity for 2 bytes
-    let mut buffer = Vec::<u8, 2>::new();
-    //                content type ^^  ^ capacity
+    let mut buffer: Vec<u8, 2> = Vec::new();
 
     // do some insertions
     buffer.push(b'H').expect("buffer full");
@@ -25,11 +22,12 @@ fn main() -> ! {
     defmt::println!("{:02x}", &buffer);
 
     // or more readable
-    // NOTE utf-8 conversion works as long as you only push bytes in the ASCII range (0..=127)
-    defmt::println!(
-        "{}",
-        str::from_utf8(&buffer).expect("content was not UTF-8")
-    );
+    // NOTE :a format works as long as you only push bytes in the ASCII range (0..=127)
+    defmt::println!("{:a}", buffer);
+
+    // heapless::Vec implements FromIterator
+    let my_vec: Vec<u8, 10> = b"Hello!".iter().copied().collect();
+    defmt::println!("{:a}", &my_vec);
 
     dk::exit()
 }

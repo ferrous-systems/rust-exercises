@@ -2,8 +2,6 @@
 #![no_main]
 #![no_std]
 
-use core::str;
-
 use cortex_m_rt::entry;
 use dk::radio::{Channel, Packet};
 use heapless::{LinearMap, Vec};
@@ -22,29 +20,34 @@ fn main() -> ! {
     // NOTE if you ran `change-channel` then you may need to update the channel here
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
-    /* # Build a dictionary */
-    let mut dict = LinearMap::<u8, u8, 128>::new();
-
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
-    // the printable ASCII range
-    for input in b' '..=b'~' {
+
+    /* # Build a dictionary */
+    let mut cipher_to_plain: LinearMap<u8, u8, 128> = LinearMap::new();
+    let start_byte = b' ';
+    let end_byte = b'~';
+    let printable_ascii = start_byte..=end_byte;
+    for plain in printable_ascii {
         // send the plaintext
-        defmt::info!("> Send plain 0x{:02x} ('{:?}')", input, input as char);
-        if let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) {
-            // response should be one byte large
-            if data.len() == 1 {
-                // get back the ciphertext, which we use as the key in our map
-                let output = data[0];
-                defmt::info!("< Rec cipher 0x{:02x} ('{:?}')", output, output as char);
-                dict.insert(output, input).expect("dictionary full");
-            } else {
-                defmt::error!("response packet was not a single byte");
-                dk::exit()
-            }
+        defmt::info!("> Send plain 0x{:02x} ('{}')", plain, plain as char);
+
+        // response should be valid and one byte long
+        let cipher = if let Ok(cipher) =
+            dk::send_recv(&mut packet, &[plain], &mut radio, &mut timer, TEN_MS)
+            && cipher.len() == 1
+        {
+            cipher[0]
         } else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
-        }
+        };
+
+        // get back the ciphertext, which we use as the key in our map
+        defmt::info!("< Rcv cipher 0x{:02x} ('{}')", cipher, cipher as char);
+        cipher_to_plain
+            .insert(cipher, plain)
+            .expect("dictionary full");
     }
 
     /* # Retrieve the secret string */
@@ -53,35 +56,24 @@ fn main() -> ! {
         dk::exit()
     };
 
-    defmt::println!(
-        "ciphertext: {}",
-        str::from_utf8(secret).expect("packet was not valid UTF-8")
-    );
+    defmt::println!("ciphertext: {:a}", secret);
 
     /* # Decrypt the string */
-    let mut buffer = Vec::<u8, 128>::new();
+    let decrypted: Vec<u8, 128> = secret
+        .iter()
+        .map(|cipherletter| cipher_to_plain[cipherletter])
+        .collect();
 
-    // iterate over the bytes
-    for cipherletter in secret.iter() {
-        let plainletter = dict[cipherletter];
-        buffer.push(plainletter).expect("buffer full");
-    }
-
-    defmt::println!(
-        "plaintext: {}",
-        str::from_utf8(&buffer).expect("buffer contains non-UTF-8 data")
-    );
+    defmt::println!("plaintext: {:a}", decrypted);
 
     /* # (NEW) Verify decrypted text */
-    let Ok(response) = dk::send_recv(&mut packet, &buffer, &mut radio, &mut timer, TEN_MS) else {
+    let Ok(response) = dk::send_recv(&mut packet, &decrypted, &mut radio, &mut timer, TEN_MS)
+    else {
         defmt::error!("no response or response packet was corrupted");
         dk::exit()
     };
 
-    defmt::println!(
-        "Dongle response: {}",
-        str::from_utf8(response).expect("response was not UTF-8")
-    );
+    defmt::println!("Dongle response: {:a}", response);
 
     dk::exit()
 }

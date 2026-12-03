@@ -2,8 +2,6 @@
 #![no_main]
 #![no_std]
 
-use core::str;
-
 use cortex_m_rt::entry;
 use dk::radio::{Channel, Packet};
 use heapless::Vec;
@@ -22,6 +20,7 @@ fn main() -> ! {
     // NOTE if you ran `change-channel` then you may need to update the channel here
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
 
     /* # Retrieve the secret string */
@@ -30,26 +29,16 @@ fn main() -> ! {
         dk::exit()
     };
 
-    defmt::println!(
-        "ciphertext: {}",
-        str::from_utf8(secret).expect("packet was not valid UTF-8")
-    );
+    defmt::println!("ciphertext: {:a}", secret);
 
     /* # Decrypt the string */
-    let mut buf = Vec::<u8, 128>::new();
-
-    // iterate over the bytes
-    for input in secret.iter() {
-        // process each byte
+    let decrypted: Vec<u8, 128> = secret
+        .iter()
         // here we should do the reverse mapping; instead we'll do a shift for illustrative purposes
-        let output = input + 1;
-        buf.push(output).expect("buffer full");
-    }
+        .map(|input| input + 1)
+        .collect();
 
-    defmt::println!(
-        "plaintext: {}",
-        str::from_utf8(&buf).expect("buffer contains non-UTF-8 data")
-    );
+    defmt::println!("plaintext: {:a}", decrypted);
 
     dk::exit()
 }
