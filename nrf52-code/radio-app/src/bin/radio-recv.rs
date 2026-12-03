@@ -37,7 +37,7 @@ fn main() -> ! {
         // Note :X means print as uppercase hexadecimal
         Ok(crc) => defmt::println!("received: {:a} (CRC = {:X})", packet.data(), crc),
         Err(Error::Crc(crc)) => defmt::error!("invalid CRC: {:X}", crc),
-        Err(Error::Timeout) => defmt::error!("no response within {} ms", TEN_MS / 1_000),
+        Err(Error::Timeout) => defmt::error!("no response within {:tus}", TEN_MS),
     }
 
     dk::exit()
