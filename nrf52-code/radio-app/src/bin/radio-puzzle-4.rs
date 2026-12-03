@@ -12,8 +12,7 @@ fn main() -> ! {
     dk::init().unwrap();
 
     // a buffer with capacity for 2 bytes
-    let mut buffer = Vec::<u8, 2>::new();
-    //                content type ^^  ^ capacity
+    let mut buffer: Vec<u8, 2> = Vec::new();
 
     // do some insertions
     buffer.push(b'H').expect("buffer full");

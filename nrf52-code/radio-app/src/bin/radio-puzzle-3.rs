@@ -21,7 +21,7 @@ fn main() -> ! {
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
     // capacity (128) should be large enough for the ASCII range
-    let dict = LinearMap::<u8, u8, 128>::new();
+    let dict: LinearMap<u8, u8, 128> = LinearMap::new();
 
     // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();

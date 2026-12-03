@@ -15,9 +15,7 @@ fn main() -> ! {
     dk::init().unwrap();
 
     // a dictionary with capacity for 2 elements
-    let mut dict = LinearMap::<_, _, 2>::new();
-    //                          content types ^^ ^^  ^ capacity
-    //                     (inferred by rust)
+    let mut dict: LinearMap<u8, u8, 2> = LinearMap::new();
 
     // do some insertions
     dict.insert(b'A', b'*').expect("dictionary full");

@@ -24,7 +24,7 @@ fn main() -> ! {
     let mut packet = Packet::new();
 
     /* # Build a dictionary */
-    let dict = LinearMap::<u8, u8, 128>::new();
+    let dict: LinearMap<u8, u8, 128> = LinearMap::new();
     let start_byte = b' ';
     let end_byte = b'~';
     let printable_ascii = start_byte..=end_byte;
