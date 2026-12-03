@@ -26,7 +26,9 @@ fn main() -> ! {
     let dict = LinearMap::<u8, u8, 128>::new();
 
     let mut packet = Packet::new();
-    let printable_ascii = b' '..=b'~';
+    let start_byte = b' ';
+    let end_byte = b'~';
+    let printable_ascii = start_byte..=end_byte;
     for input in printable_ascii {
         let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) else {
             defmt::error!("no response or response packet was corrupted");

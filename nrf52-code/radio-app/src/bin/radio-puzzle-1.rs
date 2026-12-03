@@ -51,7 +51,9 @@ fn main() -> ! {
     // start small: just 'A' and 'B' at first
     // NOTE: `a..=b` means inclusive range; `a` and `b` are included in the range
     // `a..b` means open-ended range; `a` is included in the range but `b` isn't
-    for _input in b'A'..=b'B' {
+    let start_byte = b'A';
+    let end_byte = b'B';
+    for _input in start_byte..=end_byte {
         // TODO similar procedure as above
     }
 

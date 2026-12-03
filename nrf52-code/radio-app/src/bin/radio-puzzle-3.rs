@@ -25,7 +25,9 @@ fn main() -> ! {
 
     let mut packet = Packet::new();
     // TODO do the whole printable ASCII range from ' ' (0x20) to '~' (0x7E)
-    for input in b'A'..=b'B' {
+    let start_byte = b'A';
+    let end_byte = b'B';
+    for input in start_byte..=end_byte {
         let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
