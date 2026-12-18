@@ -2,8 +2,6 @@
 #![no_main]
 #![no_std]
 
-use core::str;
-
 use cortex_m_rt::entry;
 use dk::radio::{Channel, Packet};
 use heapless::{LinearMap, Vec};
@@ -22,26 +20,28 @@ fn main() -> ! {
     // NOTE if you ran `change-channel` then you may need to update the channel here
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
-    /* # Build a dictionary */
-    let dict = LinearMap::<u8, u8, 128>::new();
-
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
-    // the printable ASCII range
-    for input in b' '..=b'~' {
-        if let Ok(data) = dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS) {
-            // response should be one byte large
-            if data.len() == 1 {
-                let _output = data[0];
-                // TODO insert the key-value pair
-                // dict.insert(/* ? */, /* ? */).expect("dictionary full");
-            } else {
-                defmt::error!("response packet was not a single byte");
-                dk::exit()
-            }
+
+    /* # Build a dictionary */
+    let dict: LinearMap<u8, u8, 128> = LinearMap::new();
+    let start_byte = b' ';
+    let end_byte = b'~';
+    let printable_ascii = start_byte..=end_byte;
+    for input in printable_ascii {
+        // response should be valid and one byte long
+        let _output = if let Ok(data) =
+            dk::send_recv(&mut packet, &[input], &mut radio, &mut timer, TEN_MS)
+            && data.len() == 1
+        {
+            data[0]
         } else {
             defmt::error!("no response or response packet was corrupted");
             dk::exit()
-        }
+        };
+
+        // TODO insert the key-value pair
+        // dict.insert(/* ? */, /* ? */).expect("dictionary full");
     }
 
     /* # Retrieve the secret string */
@@ -50,26 +50,12 @@ fn main() -> ! {
         dk::exit()
     };
 
-    defmt::println!(
-        "ciphertext: {}",
-        str::from_utf8(secret).expect("packet was not valid UTF-8")
-    );
+    defmt::println!("ciphertext: {:a}", secret);
 
     /* # Decrypt the string */
-    let mut buffer = Vec::<u8, 128>::new();
+    let decrypted: Vec<u8, 128> = secret.iter().map(|key| dict[key]).collect();
 
-    // iterate over the bytes
-    for byte in secret.iter() {
-        // NOTE this should map from the encrypted letter to the plaintext letter
-        let key = byte;
-        let value = dict[key];
-        buffer.push(value).expect("buffer full");
-    }
-
-    defmt::println!(
-        "plaintext: {}",
-        str::from_utf8(&buffer).expect("buffer contains non-UTF-8 data")
-    );
+    defmt::println!("plaintext: {:a}", decrypted);
 
     dk::exit()
 }

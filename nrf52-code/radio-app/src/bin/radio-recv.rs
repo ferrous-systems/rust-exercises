@@ -2,8 +2,6 @@
 #![no_main]
 #![no_std]
 
-use core::str;
-
 use cortex_m_rt::entry;
 use dk::radio::{Channel, Error, Packet};
 // this imports `src/lib.rs`to retrieve our global logger + panicking-behavior
@@ -21,15 +19,13 @@ fn main() -> ! {
     // NOTE if you ran `change-channel` then you may need to update the channel here
     radio.set_channel(Channel::_20); // <- must match the Dongle's listening channel
 
+    // A reusable Packet struct that will hold requests and responses
     let mut packet = Packet::new();
 
     let msg = b"olleh";
     packet.copy_from_slice(msg);
 
-    defmt::println!(
-        "sending: {}",
-        str::from_utf8(&packet).expect("message is not valid UTF-8")
-    );
+    defmt::println!("sending: {:a}", packet.data());
     radio.send(&mut packet);
 
     // TODO try uncommenting this line
@@ -38,16 +34,10 @@ fn main() -> ! {
     let res = radio.recv_timeout(&mut packet, &mut timer, TEN_MS);
 
     match res {
-        Ok(crc) => {
-            defmt::println!(
-                "received: {} (CRC = {:X})",
-                //                    ^^ print as uppercase hexadecimal
-                str::from_utf8(&packet).expect("response is not valid UTF-8"),
-                crc
-            );
-        }
+        // Note :X means print as uppercase hexadecimal
+        Ok(crc) => defmt::println!("received: {:a} (CRC = {:X})", packet.data(), crc),
         Err(Error::Crc(crc)) => defmt::error!("invalid CRC: {:X}", crc),
-        Err(Error::Timeout) => defmt::error!("no response within {} ms", TEN_MS / 1_000),
+        Err(Error::Timeout) => defmt::error!("no response within {:tus}", TEN_MS),
     }
 
     dk::exit()
